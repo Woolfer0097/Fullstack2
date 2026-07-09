@@ -1,28 +1,19 @@
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 
-from app.api.books import router as books_router
 from app.api.health import router as health_router
 from app.config.config import get_settings
-from app.db.init_db import init_db
-
+from app.database import Base, engine
+from app.handlers.books import router as books_router
+from app.models.book import Book  # noqa: F401
 
 settings = get_settings()
-
-
-@asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    init_db()
-    yield
-
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     debug=settings.debug,
-    lifespan=lifespan,
 )
+
+Base.metadata.create_all(bind=engine)
 app.include_router(books_router)
 app.include_router(health_router)
 
