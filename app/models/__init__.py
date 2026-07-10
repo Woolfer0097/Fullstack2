@@ -1,0 +1,15 @@
+from app.models.author import Author
+from app.models.book import Book, book_genres
+from app.models.genre import Genre
+from app.models.profile import Profile
+from app.models.user import User, UserRole
+
+__all__ = [
+    "Author",
+    "Book",
+    "Genre",
+    "Profile",
+    "User",
+    "UserRole",
+    "book_genres",
+]

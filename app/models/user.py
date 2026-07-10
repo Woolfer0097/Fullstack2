@@ -1,7 +1,7 @@
 from enum import Enum
 
 from sqlalchemy import Boolean, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -27,4 +27,10 @@ class User(Base):
         String(50),
         default=UserRole.USER.value,
         nullable=False,
+    )
+
+    profile: Mapped["Profile | None"] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        uselist=False,
     )

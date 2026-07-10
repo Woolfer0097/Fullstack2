@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.models.book import Book
 
@@ -12,11 +12,16 @@ class BookRepository:
         return self._save(book)
 
     def get_all(self) -> list[Book]:
-        return self.db.query(Book).all()
+        return (
+            self.db.query(Book)
+            .options(joinedload(Book.author), selectinload(Book.genres))
+            .all()
+        )
 
     def get_by_id(self, book_id: int) -> Book | None:
         return (
             self.db.query(Book)
+            .options(joinedload(Book.author), selectinload(Book.genres))
             .filter(Book.id == book_id)
             .first()
         )
@@ -33,4 +38,9 @@ class BookRepository:
         self.db.commit()
         self.db.refresh(book)
 
-        return book
+        saved_book = self.get_by_id(book.id)
+
+        if saved_book is None:
+            raise RuntimeError("Saved book could not be loaded after commit")
+
+        return saved_book
